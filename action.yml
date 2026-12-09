@@ -1,0 +1,51 @@
+name: DeployHero Deploy
+description: Deploy a DeployHero project from GitHub Actions with no stored secret, and wait until it is live.
+author: DeployHero
+branding:
+  icon: upload-cloud
+  color: orange
+inputs:
+  project:
+    description: The project's slug or id, as in the console.
+    required: true
+  commit:
+    description: The commit to deploy. Defaults to the commit that triggered the workflow.
+    required: false
+    default: ${{ github.sha }}
+  wait:
+    description: Wait until the deploy is live, has failed, or needs a person. Set to false to only start it.
+    required: false
+    default: "true"
+  timeout-seconds:
+    description: How long to wait, in seconds. The token lasts 10 minutes, so at most 540.
+    required: false
+    default: "540"
+  host:
+    description: The DeployHero console address.
+    required: false
+    default: https://console.deployhero.cloud
+outputs:
+  status:
+    description: "`started`, `live`, `failed`, `cancelled`, `needs_person` or `timeout`."
+    value: ${{ steps.deploy.outputs.status }}
+  rollout-id:
+    description: The rollout's id, when one started.
+    value: ${{ steps.deploy.outputs.rollout_id }}
+  plan-id:
+    description: The plan's id, when the planning agent analysed the commit first.
+    value: ${{ steps.deploy.outputs.plan_id }}
+  url:
+    description: The project's primary address, once it is live.
+    value: ${{ steps.deploy.outputs.url }}
+runs:
+  using: composite
+  steps:
+    - id: deploy
+      shell: bash
+      env:
+        DH_PROJECT: ${{ inputs.project }}
+        DH_COMMIT: ${{ inputs.commit }}
+        DH_WAIT: ${{ inputs.wait }}
+        DH_TIMEOUT: ${{ inputs.timeout-seconds }}
+        DH_HOST: ${{ inputs.host }}
+      run: bash "$GITHUB_ACTION_PATH/deploy.sh"
