@@ -10,6 +10,7 @@ project="${DH_PROJECT:-}"
 commit="${DH_COMMIT:-}"
 wait="${DH_WAIT:-true}"
 timeout="${DH_TIMEOUT:-540}"
+audience="${DH_AUDIENCE:-$host}"
 
 out() { echo "$1=$2" >>"${GITHUB_OUTPUT:-/dev/null}"; }
 fail() { echo "::error title=DeployHero::$1"; out status "${2:-failed}"; exit 1; }
@@ -18,6 +19,7 @@ fail() { echo "::error title=DeployHero::$1"; out status "${2:-failed}"; exit 1;
 [[ "$project" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ ]] || fail "project must be the project's slug or id, got '$project'."
 [[ "$commit" =~ ^[0-9a-f]{7,64}$ ]] || fail "commit must be a commit SHA, got '$commit'."
 [[ "$timeout" =~ ^[0-9]+$ ]] || fail "timeout-seconds must be a whole number of seconds."
+[[ "$audience" =~ ^[[:graph:]]{1,255}$ ]] || fail "audience must be a single value with no spaces."
 (( timeout > 540 )) && timeout=540
 command -v jq >/dev/null || fail "jq is needed on the runner."
 
@@ -35,8 +37,8 @@ call() {
 }
 apierr() { jq -r '[.error // empty, .error_description // empty, .message // empty] | join(": ")' "$body" 2>/dev/null || true; }
 
-# 1. GitHub's OIDC token, for the console as audience.
-call GET "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=$(jq -rn --arg a "$host" '$a|@uri')" \
+# 1. GitHub's OIDC token, for the installation's audience (the host unless set).
+call GET "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=$(jq -rn --arg a "$audience" '$a|@uri')" \
   -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}"
 [[ "$code" == 200 ]] || fail "GitHub did not give an OIDC token (HTTP $code)."
 id_token=$(jq -r .value "$body")

@@ -24,6 +24,10 @@ inputs:
     description: The DeployHero console address.
     required: false
     default: https://console.deployhero.cloud
+  audience:
+    description: The audience of GitHub's OIDC token, when the installation's differs from the host. Shown in the console's Show workflow.
+    required: false
+    default: ""
 outputs:
   status:
     description: "`started`, `live`, `failed`, `cancelled`, `needs_person` or `timeout`."
@@ -48,4 +52,5 @@ runs:
         DH_WAIT: ${{ inputs.wait }}
         DH_TIMEOUT: ${{ inputs.timeout-seconds }}
         DH_HOST: ${{ inputs.host }}
+        DH_AUDIENCE: ${{ inputs.audience }}
       run: bash "$GITHUB_ACTION_PATH/deploy.sh"

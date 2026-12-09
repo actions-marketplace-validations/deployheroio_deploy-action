@@ -42,6 +42,7 @@ That's all: no `secrets.*`, nothing to rotate.
 | `wait` | `true` | Wait until the deploy settles. `false` only starts it. |
 | `timeout-seconds` | `540` | How long to wait. The token lasts 10 minutes, so the most is 540. |
 | `host` | `https://console.deployhero.cloud` | The console address. |
+| `audience` | the host | The audience of GitHub's OIDC token, only when your installation's differs from the host. The console's Show workflow adds it when needed. |
 
 ## Outputs
 
