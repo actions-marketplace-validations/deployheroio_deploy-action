@@ -1,4 +1,4 @@
-# DeployHero Deploy
+# Deploy to DeployHero
 
 Deploy a [DeployHero](https://deployhero.cloud) project from GitHub Actions, with **no DeployHero secret in your repository**, and wait until it is live.
 

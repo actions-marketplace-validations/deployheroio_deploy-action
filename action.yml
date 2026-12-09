@@ -1,4 +1,4 @@
-name: DeployHero Deploy
+name: Deploy to DeployHero
 description: Deploy a DeployHero project from GitHub Actions with no stored secret, and wait until it is live.
 author: DeployHero
 branding:
